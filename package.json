@@ -9,7 +9,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "jackton:setup": "node scripts/jackton-setup.mjs",
+    "jackton:verify": "node scripts/jackton-verify.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.0",
