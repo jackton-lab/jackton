@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { SiteHeader } from "@/components/site-header";
+import SiteHeader from "@/components/site-header";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Jackton — Marketplace properti developer & owner",

@@ -1,17 +1,41 @@
-export default function DeveloperListingsPage() {
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import type { ListingRow } from "@/lib/database.types";
+import { ListingForm } from "./listing-form";
+import { ListingTable } from "./listing-table";
+
+export default async function DeveloperListingsPage() {
+  let rows: ListingRow[] = [];
+  if (isSupabaseConfigured()) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      const { data } = await supabase
+        .from("listings")
+        .select("*")
+        .eq("publisher_id", user.id)
+        .order("created_at", { ascending: false });
+      rows = (data as ListingRow[] | null) ?? [];
+    }
+  }
+
   return (
     <main>
       <h1 className="text-2xl font-semibold text-zinc-900">Inventori & listing</h1>
       <p className="mt-2 max-w-2xl text-zinc-600">
-        Rencana produk: matriks unit (spreadsheet-like), aturan harga & promosi, status publikasi,
-        impor massal (CSV/API), dan audit trail perubahan. Identity key wajib sebelum go-live untuk
-        mencegah double listing.
+        Alamat ternormalisasi bersifat unik di seluruh platform (anti double listing). Setelah draft,
+        ubah status ke <span className="font-medium">live</span> agar muncul di halaman Cari properti.
       </p>
-      <ul className="mt-6 list-inside list-disc text-sm text-zinc-600">
-        <li>Draft → review internal → moderasi Jackton → live</li>
-        <li>Varian: furnished, view, payment plan — sebagai atribut terstruktur</li>
-        <li>Dokumen: brochure, legal, progress foto — vault per proyek</li>
-      </ul>
+      {isSupabaseConfigured() ? (
+        <>
+          <ListingForm />
+          <ListingTable rows={rows} />
+        </>
+      ) : (
+        <p className="mt-6 text-sm text-zinc-500">Form aktif setelah environment Supabase diset.</p>
+      )}
     </main>
   );
 }
