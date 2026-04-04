@@ -50,12 +50,15 @@ async function checkAuthHealth() {
   return { ok: res.ok, status: res.status, text: await res.text() };
 }
 
+const restHeaders = {
+  apikey: anon,
+  Authorization: `Bearer ${anon}`,
+  Accept: "application/json",
+};
+
 async function checkRest() {
   const res = await fetch(`${base}/rest/v1/profiles?select=id&limit=1`, {
-    headers: {
-      apikey: anon,
-      Authorization: `Bearer ${anon}`,
-    },
+    headers: restHeaders,
   });
   return { ok: res.ok, status: res.status, text: await res.text().catch(() => "") };
 }
@@ -70,14 +73,22 @@ if (!auth.ok) {
 const rest = await checkRest();
 if (rest.status === 200) {
   console.log(`REST (tabel profiles): HTTP ${rest.status} OK — migrasi SQL sudah dijalankan.`);
-} else if (rest.status === 404 || rest.text.includes("relation") || rest.text.includes("does not exist")) {
-  console.log(`REST: HTTP ${rest.status} — kemungkinan tabel belum ada.`);
-  console.log("Jalankan migrasi SQL di Supabase SQL Editor (lihat npm run jackton:setup).");
-  process.exit(1);
 } else {
   console.log(`REST: HTTP ${rest.status}`);
-  console.log(rest.text.slice(0, 300));
-  if (!rest.ok) process.exit(1);
+  const snippet = rest.text.trim().slice(0, 500);
+  if (snippet) {
+    console.log("Jawaban server (penting untuk debug):");
+    console.log(snippet);
+  }
+  if (rest.status === 404) {
+    console.log("\n--- Yang biasanya menyebabkan ini ---");
+    console.log("• Migrasi belum dijalankan: Supabase → SQL Editor → tempel SEMUA isi");
+    console.log(`  ${path.join(root, "supabase", "migrations", "20250404000000_init.sql")}`);
+    console.log("  lalu Run. Pastikan muncul Success, bukan error merah.");
+    console.log("• SQL di project lain: cek .env.local — Project URL harus sama project tempat Anda Run SQL.");
+    console.log('• Data API: Settings → API → pastikan schema "public" ikut di-expose (bawaan Supabase).');
+  }
+  process.exit(1);
 }
 
 console.log("\nSiap dipakai. Buka http://localhost:3000 dan coba Daftar / Masuk.\n");
