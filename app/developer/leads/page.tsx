@@ -1,70 +1,86 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { SupabaseSetupHint } from "@/components/supabase-setup-hint";
 
-type LeadWithListing = {
-  id: string;
-  stage: string;
-  contact_email: string | null;
-  contact_phone: string | null;
-  message: string | null;
-  created_at: string;
-  listings: { title: string } | null;
-};
+export const dynamic = "force-dynamic";
 
 export default async function DeveloperLeadsPage() {
-  let rows: LeadWithListing[] = [];
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) {
-      const { data } = await supabase
-        .from("leads")
-        .select("id, stage, contact_email, contact_phone, message, created_at, listings(title)")
-        .order("created_at", { ascending: false });
-      rows = (data as LeadWithListing[] | null) ?? [];
-    }
+  if (!isSupabaseConfigured()) {
+    return (
+      <main>
+        <h1 className="text-2xl font-semibold text-zinc-900">Lead & pipeline</h1>
+        <div className="mt-6">
+          <SupabaseSetupHint />
+        </div>
+      </main>
+    );
   }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    redirect("/login?next=/developer/leads");
+  }
+
+  const { data: myListings } = await supabase.from("listings").select("id, title").eq("publisher_id", user.id);
+  const ids = myListings?.map((l) => l.id) ?? [];
+
+  let leads: {
+    id: string;
+    contact_email: string | null;
+    stage: string;
+    created_at: string;
+    listing_id: string;
+  }[] = [];
+  let error: { message: string } | null = null;
+
+  if (ids.length > 0) {
+    const res = await supabase
+      .from("leads")
+      .select("id, contact_email, stage, created_at, listing_id")
+      .in("listing_id", ids)
+      .order("created_at", { ascending: false });
+    leads = res.data ?? [];
+    error = res.error;
+  }
+
+  const titleById = new Map(myListings?.map((l) => [l.id, l.title]) ?? []);
 
   return (
     <main>
       <h1 className="text-2xl font-semibold text-zinc-900">Lead & pipeline</h1>
-      <p className="mt-2 max-w-2xl text-zinc-600">
-        Lead dari form minat di listing live. Tahap pipeline bisa ditambahkan (update{" "}
-        <code className="rounded bg-zinc-100 px-1 text-sm">stage</code>) di iterasi berikutnya.
+      <p className="mt-2 max-w-2xl text-sm text-zinc-600">
+        Lead dari formulir di halaman proyek (listing live). Tahap pipeline bisa dikembangkan
+        (kanban, penugasan).
       </p>
-      {!isSupabaseConfigured() ? (
-        <p className="mt-6 text-sm text-zinc-500">Aktif setelah Supabase dikonfigurasi.</p>
-      ) : rows.length === 0 ? (
-        <p className="mt-6 text-sm text-zinc-500">Belum ada lead masuk.</p>
+
+      {error ? (
+        <p className="mt-6 text-sm text-red-600">{error.message}</p>
+      ) : !leads?.length ? (
+        <p className="mt-8 text-sm text-zinc-500">Belum ada lead.</p>
       ) : (
-        <div className="mt-8 overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-sm">
-          <table className="min-w-full text-left text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 text-zinc-600">
-              <tr>
-                <th className="px-4 py-3 font-medium">Listing</th>
-                <th className="px-4 py-3 font-medium">Kontak</th>
-                <th className="px-4 py-3 font-medium">Pesan</th>
-                <th className="px-4 py-3 font-medium">Tanggal</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id} className="border-b border-zinc-100">
-                  <td className="px-4 py-3 text-zinc-900">{r.listings?.title ?? "—"}</td>
-                  <td className="px-4 py-3 text-zinc-600">
-                    {[r.contact_email, r.contact_phone].filter(Boolean).join(" · ") || "—"}
-                  </td>
-                  <td className="max-w-xs truncate px-4 py-3 text-zinc-600">{r.message || "—"}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-zinc-500">
-                    {new Date(r.created_at).toLocaleString("id-ID")}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="mt-8 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white shadow-sm">
+          {leads.map((row) => (
+            <li key={row.id} className="flex flex-wrap items-start justify-between gap-4 px-4 py-4 text-sm">
+              <div>
+                <p className="font-medium text-zinc-900">{row.contact_email ?? "—"}</p>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Listing:{" "}
+                  <Link href={`/project/${row.listing_id}`} className="underline">
+                    {titleById.get(row.listing_id) ?? row.listing_id}
+                  </Link>
+                </p>
+                <p className="mt-1 text-xs text-zinc-400">
+                  {new Date(row.created_at).toLocaleString("id-ID")} · {row.stage}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </main>
   );
