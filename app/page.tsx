@@ -6,11 +6,7 @@ export default function HomePage() {
     <main className="min-h-screen bg-black text-white overflow-x-hidden">
 
       {/* HERO */}
-      <section className="relative flex flex-col items-center justify-center px-6 pt-24 pb-20 text-center">
-        <div className="mb-8 flex items-center gap-3">
-          <JacktonLogo className="h-10 w-10 text-white" />
-          <span className="text-2xl font-black tracking-[-0.05em]">jackton</span>
-        </div>
+      <section className="relative flex flex-col items-center justify-center px-6 pt-16 pb-20 text-center">
         <h1 className="max-w-2xl text-4xl font-black tracking-[-0.03em] leading-[1.1] sm:text-6xl">
           Instagramnya<br />
           <span className="text-[#666]">properti Indonesia.</span>

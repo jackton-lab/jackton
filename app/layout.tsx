@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
-import { headers } from "next/headers";
 
 export const metadata: Metadata = {
   title: "Jackton — Marketplace properti developer & owner",
@@ -9,15 +8,11 @@ export const metadata: Metadata = {
   icons: { icon: "/jackton-logo.svg", apple: "/jackton-logo.svg" },
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const headersList = await headers();
-  const pathname = headersList.get("x-pathname") ?? "";
-  const isHome = pathname === "/" || pathname === "";
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id">
-      <body className="min-h-screen font-sans antialiased">
-        {!isHome && <SiteHeader />}
+      <body className="min-h-screen font-sans antialiased bg-black text-white">
+        <SiteHeader />
         {children}
       </body>
     </html>
