@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { JacktonLogo } from "@/components/jackton-logo";
 import { SignOutButton } from "@/components/sign-out-button";
 
 export async function SiteHeader() {
@@ -12,34 +13,26 @@ export async function SiteHeader() {
   }
 
   return (
-    <header className="border-b border-zinc-200 bg-white">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link href="/" className="shrink-0 text-lg font-semibold tracking-tight text-zinc-900">
-          Jackton
+    <header className="border-b border-[#222] bg-black sticky top-0 z-50">
+      <div className="mx-auto flex h-13 max-w-[470px] items-center justify-between gap-4 px-4 py-3">
+        <Link href="/" className="flex items-center gap-2 no-underline">
+          <JacktonLogo className="h-7 w-7 text-white" />
+          <span className="text-base font-black tracking-[-0.04em] text-white">jackton</span>
         </Link>
-        <nav className="flex flex-wrap items-center justify-end gap-4 text-sm font-medium text-zinc-600 sm:gap-6">
-          <Link href="/explore" className="hover:text-zinc-900">
-            Cari properti
-          </Link>
-          <Link href="/developer" className="hover:text-zinc-900">
-            Jackton Developer
-          </Link>
+        <nav className="flex items-center gap-5 text-sm">
+          <Link href="/feed" className="text-[#888] hover:text-white transition-colors">Feed</Link>
+          <Link href="/explore" className="text-[#888] hover:text-white transition-colors">Cari</Link>
+          <Link href="/developer" className="text-[#888] hover:text-white transition-colors">Developer</Link>
           {email ? (
-            <span className="flex items-center gap-3">
-              <span className="hidden max-w-[140px] truncate text-zinc-500 sm:inline" title={email}>
-                {email}
-              </span>
+            <div className="flex items-center gap-3">
+              <span className="hidden text-xs text-[#555] sm:block truncate max-w-[120px]">{email}</span>
               <SignOutButton />
-            </span>
+            </div>
           ) : (
-            <span className="flex items-center gap-4">
-              <Link href="/signup" className="hover:text-zinc-900">
-                Daftar
-              </Link>
-              <Link href="/login" className="hover:text-zinc-900">
-                Masuk
-              </Link>
-            </span>
+            <Link href="/login"
+              className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-black hover:bg-zinc-100 transition-colors">
+              Masuk
+            </Link>
           )}
         </nav>
       </div>

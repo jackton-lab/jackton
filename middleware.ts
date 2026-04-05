@@ -1,8 +1,12 @@
-import { type NextRequest } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
-  return updateSession(request);
+  const response = await updateSession(request);
+  // Inject pathname ke header agar layout bisa baca tanpa usePathname (server component)
+  const res = response instanceof NextResponse ? response : NextResponse.next();
+  res.headers.set("x-pathname", request.nextUrl.pathname);
+  return res;
 }
 
 export const config = {
