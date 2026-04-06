@@ -1,39 +1,22 @@
 "use client";
-
 import { useActionState } from "react";
 import { submitLead, type LeadActionState } from "./actions";
 
-type Props = { listingId: string };
-
-export function LeadInterestForm({ listingId }: Props) {
+export function LeadInterestForm({ listingId }: { listingId: string }) {
   const bound = submitLead.bind(null, listingId);
-  const initial: LeadActionState = {};
-  const [state, formAction, pending] = useActionState(bound, initial);
+  const [state, formAction, pending] = useActionState(bound, {} as LeadActionState);
 
   return (
-    <form action={formAction} className="mt-6 space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-5">
-      <p className="text-sm font-medium text-zinc-900">Tertarik dengan properti ini?</p>
-      <div>
-        <label htmlFor="contact_email" className="sr-only">
-          Email
-        </label>
-        <input
-          id="contact_email"
-          name="contact_email"
-          type="email"
-          required
-          placeholder="email@anda.com"
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
-        />
-      </div>
-      {state?.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
-      {state?.ok ? <p className="text-sm text-emerald-700">Terima kasih — penerbit akan menghubungi Anda.</p> : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-      >
-        {pending ? "Mengirim…" : "Kirim minat"}
+    <form action={formAction} className="space-y-3 rounded-xl border border-[#1a1a1a] bg-[#0a0a0a] p-5">
+      <p className="text-sm font-semibold text-white">Tertarik dengan properti ini?</p>
+      <p className="text-xs text-[#555]">Tim developer akan menghubungi kamu langsung — tanpa perantara.</p>
+      <input name="contact_email" type="email" required placeholder="email@kamu.com"
+        className="w-full rounded-lg border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-white placeholder-[#444] focus:outline-none focus:border-[#555] transition-colors" />
+      {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
+      {state?.ok && <p className="text-xs text-green-400">✓ Terima kasih! Developer akan menghubungi kamu segera.</p>}
+      <button type="submit" disabled={pending}
+        className="w-full rounded-lg bg-white px-4 py-2.5 text-sm font-bold text-black hover:bg-zinc-100 disabled:opacity-50 transition-colors">
+        {pending ? "Mengirim..." : "Hubungi Developer"}
       </button>
     </form>
   );
